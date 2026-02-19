@@ -1,13 +1,78 @@
-//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
-// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
-void main() {
-    //TIP Press <shortcut actionId="ShowIntentionActions"/> with your caret at the highlighted text
-    // to see how IntelliJ IDEA suggests fixing it.
-    IO.println(String.format("Hello and welcome!"));
+import java.io.BufferedWriter;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.util.Random;
 
-    for (int i = 1; i <= 5; i++) {
-        //TIP Press <shortcut actionId="Debug"/> to start debugging your code. We have set one <icon src="AllIcons.Debugger.Db_set_breakpoint"/> breakpoint
-        // for you, but you can always add more by pressing <shortcut actionId="ToggleLineBreakpoint"/>.
-        IO.println("i = " + i);
+public class Main {
+
+    // справжнє значення π
+    private static final double PI_TRUE = Math.PI;
+
+    // масив значень N
+    private static final long[] N_VALUES = {
+            1_000_000L,
+            10_000_000L,
+            100_000_000L,
+            1_000_000_000L,
+            10_000_000_000L,
+            100_000_000_000L
+    };
+
+    public static void main(String[] args) {
+        String outputFile = "results/pi_monte_carlo_results.csv";
+
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(outputFile))) {
+
+            // заголовок CSV
+            writer.write("N,pi_estimated,absolute_error,execution_time_sec,time_per_point\n");
+
+            for (long N : N_VALUES) {
+
+                System.out.println("Running Monte Carlo for N = " + N);
+
+                long insideCircle = 0;
+                Random random = new Random();
+
+                long startTime = System.nanoTime();
+
+                for (long i = 0; i < N; i++) {
+                    double x = random.nextDouble();
+                    double y = random.nextDouble();
+
+                    if (x * x + y * y <= 1.0) {
+                        insideCircle++;
+                    }
+                }
+
+                long endTime = System.nanoTime();
+
+                double piEstimated = 4.0 * insideCircle / N;
+                double absoluteError = Math.abs(piEstimated - PI_TRUE);
+                double executionTimeSec = (endTime - startTime) / 1_000_000_000.0;
+                double timePerPoint = executionTimeSec / N;
+
+                // запис у CSV
+                writer.write(String.format(
+                        "%d,%.10f,%.10e,%.6f,%.10e\n",
+                        N,
+                        piEstimated,
+                        absoluteError,
+                        executionTimeSec,
+                        timePerPoint
+                ));
+
+                writer.flush();
+
+                System.out.println("π ≈ " + piEstimated);
+                System.out.println("Error = " + absoluteError);
+                System.out.println("Time = " + executionTimeSec + " sec");
+                System.out.println();
+            }
+
+            System.out.println("Results saved to: " + outputFile);
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 }
