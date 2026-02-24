@@ -2,6 +2,7 @@ import java.io.BufferedWriter;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.util.Random;
+import java.util.Locale;
 
 public class Main {
 
@@ -52,7 +53,7 @@ public class Main {
                 double timePerPoint = executionTimeSec / N;
 
                 // запис у CSV
-                writer.write(String.format(
+                writer.write(String.format(Locale.US,
                         "%d,%.10f,%.10e,%.6f,%.10e\n",
                         N,
                         piEstimated,
